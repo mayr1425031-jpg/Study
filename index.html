@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Study Cockpit - Focus & Productivity</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body data-theme="dark">
+        <div class="app-shell">
+            <aside class="sidebar">
+                <div class="brand">
+                    <svg class="icon-3d" viewBox="0 0 48 48" width="34" height="34">
+                        <defs>
+                            <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#818cf8" />
+                                <stop offset="100%" stop-color="#3730a3" />
+                            </linearGradient>
+                            <linearGradient id="cubeRight" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#6366f1" />
+                                <stop offset="100%" stop-color="#4338ca" />
+                            </linearGradient>
+                            <linearGradient id="cubeLeft" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#4f46e5" />
+                                <stop offset="100%" stop-color="#4338ca" />
+                            </linearGradient>
+                        </defs>
+                        <polygon points="24,4 42,14 24,24 6,14" fill="url(#cubeTop)" />
+                        <polygon points="6,14 24,24 24,44 6,34" fill="url(#cubeLeft)" />
+                        <polygon points="42,14 24,24 24,44 42,34" fill="url(#cubeRight)" />
+                    </svg>
+                    <span class="brand-name">Study Cockpit</span>
+                </div>
+                <nav class="nav-menu">
+                    <button class="nav-item active" data-section="dashboard">
+                        <svg class="icon-3d" viewBox="0 0 24 24" width="20" height="20">
+                            <rect x="3" y="3" width="8" height="8" rx="2" fill="#818cf8" />
+                            <rect x="13" y="3" width="8" height="8" rx="2" fill="#6366f1" />
+                            <rect x="3" y="13" width="8" height="8" rx="2" fill="#4f46e5" />
+                            <rect x="13" y="13" width="8" height="8" rx="2" fill="#a5b4fc" />
+                        </svg>
+                        <span>dashboard</span>
+                    </button>
+                    <button class="nav-item" data-section="pomodoro">
+                        <svg class="icon-3d" viewBox="0 0 24 24" width="20" height="20">
+                            <circle cx="12" cy="13" r="8" fill="#f43f5e" />
+                            <circle cx="12" cy="13" r="6" fill="#fda4af" />
+                            <rect x="10" y="2" width="4" height="2" rx="1" fill="#e11d48" />
+                            <path d="M12 9v4l3 2" stroke="#881337" stroke-width="2" stroke-linecap="round" fill="none" />
+                         </svg>
+                         <span>Focus Time</span>
+                    </button>
+                    <button class="nav-item" data-section="tasks">
+                        <svg class="icon-3d" viewBox="0 0 24 24" width="20" height="20">
+                            <rect x="4" y="3" width="16" height="18" rx="3" fill="#10b981" />
+                            <path d="M8 12l3 3 5-6" stroke="#ecfdf5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                        </svg>
+                        <span>Tasks</span>
+                    </button>
+                    <button class="nav-item" data-section="vault">
+                        <svg class="icon-3d" viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" fill="#f59e0b" />
+                            <rect x="3" y="9" width="18" height="10" rx="2" fill="#fbbf24" />
+                        </svg>
+                        <span>Resource Vault</span>
+                    </button>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="xp-badge">
+                        <span class="xp-level">LVL 1</span>
+                        <div class="xp-bar"><div class="xp-fill" style="width: 25%"></div></div>
+                        <span class="xp-text">25 / 100</span>
+                    </div>
+                    <button id="themeToggle" class="theme-btn" aria-label="Toggle Theme">
+                        Toggle Light / Dark
+                    </button>
+                </div>
+            </aside>
+            <main class="main-content">
+                <header class="topbar">
+                    <div>
+                        <h1 id="pageTitle">Dashboard</h1>
+                        <p class="subtitle">Stay focused, track progress, and level up your study sessions.</p>
+                    </div>
+                    <div class="streak-pill">🎉 1 Day Streak</div>
+                </header>
+                <section class="grid-layout">
+                    <div class="card card-3d" id="pomodoroCard">
+                        <h2>Focus Timer</h2>
+                        <p class="card-desc">Pomodoro sessions ready to be wired up.</p>
+                        <div class="timer-display">45:00</div>
+                    </div>
+                    <div class="card card-3d" id="tasksCard">
+                        <h2>Study Tasks</h2>
+                        <p class="card-desc">Your daily study checklist and XP rewards.</p>
+                        <div class="placeholder-box">No tasks added yet.</div>
+                    </div>
+                    <div class="card card-3d" id="vaultCard">
+                        <h2>Resource Vault</h2>
+                        <p class="card-desc">Quick links, notes, and study materials.</p>
+                        <div class="placeholder-box">Vault is empty.</div>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <script src="script.js"></script>
+    </body>
+</html>
