@@ -1,5 +1,5 @@
 const themeToggle = document.getElementById('themeToggle');
-const navItems = document.querySelectorAll('.nav-items');
+const navItems = document.querySelectorAll('.nav-item');
 const pageTitle = document.getElementById('pageTitle');
 const savedTheme = localStorage.getItem('studyhub-theme') || 'dark';
 document.body.setAttribute('data-theme', savedTheme);
