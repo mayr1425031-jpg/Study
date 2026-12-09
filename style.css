@@ -6,7 +6,7 @@
     --text-muted: #94a3b8;
     --accent: #6366f1;
     --border: rgba(255, 255, 255, 0.08);
-    --shadow-3d: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 4px 0 #090a10
+    --shadow-3d: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 4px 0 #090a10;
 }
 [data-theme="light"] {
     --bg: #f1f5f9;
@@ -197,4 +197,57 @@ body {
     .app-shell {
         grid-template-columns: 1fr;
     }
+}
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.mode-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 99px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    color: var(--accent);
+}
+.mode-badge.break-mode {
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+.preset-group, .timer-controls {
+    display: flex;
+    gap: 0.65rem;
+    margin: 1rem 0;
+}
+.preset-btn, .btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 0.65rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease;
+} 
+.preset-btn {
+    background: var(--surface-elevated);
+    color: var(--text-muted);
+}
+.preset-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+}
+.btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 3px 0 #3730a3;
+}
+.btn-secondary {
+    background: var(--surface-elevated);
+    color: var(--text);
+}
+.preset-btn:active, .btn-primary:active, .btn-secondary:active {
+    transform: translateY(2px);
 }

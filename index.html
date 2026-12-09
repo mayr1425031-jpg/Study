@@ -86,9 +86,20 @@
                 </header>
                 <section class="grid-layout">
                     <div class="card card-3d" id="pomodoroCard">
+                        <div class="card-header-flex">
                         <h2>Focus Timer</h2>
-                        <p class="card-desc">Pomodoro sessions ready to be wired up.</p>
-                        <div class="timer-display">45:00</div>
+                        <span class="mode-badge" id="timerModeBadge">🐱‍🏍 Study Mode</span>
+                    </div>
+                        <p class="card-desc">Auto-switches to break when the study ends (+25 XP).</p>
+                        <div class="preset-group">
+                            <button class="preset-btn active" data-study="25" data-break="5">25m / 5m</button>
+                            <button class="preset-btn" data-study="45" data-break="15">45m / 15m</button>
+                        </div>
+                        <div class="timer-display" id="timerDisplay">25:00</div>
+                        <div class="timer-controls">
+                            <button class="btn-primary" id="startTimerBtn">Start</button>
+                            <button class="btn-secondary" id="resetTimerBtn">Reset</button>
+                        </div>
                     </div>
                     <div class="card card-3d" id="tasksCard">
                         <h2>Study Tasks</h2>
