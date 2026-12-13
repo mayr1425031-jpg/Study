@@ -271,6 +271,10 @@ body {
 .task-form select:focus {
     border-color: var(--accent);
 }
+.task-form-row {
+    display: flex;
+    gap: 0.65rem;
+}
 .task-form-row select {
     flex: 1;
 }
