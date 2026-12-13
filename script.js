@@ -219,7 +219,7 @@ const vaultTypeSelect = document.getElementById('vaultTypeSelect');
 const vaultContentInput = document.getElementById('vaultContentInput');
 const vaultList = document.getElementById('vaultList');
 const vaultCountBadge = document.getElementById('vaultCountBadge');
-const filterChips = document.querySelectorAll('filter-chip');
+const filterChips = document.querySelectorAll('.filter-chip');
 let resources = JSON.parse(localStorage.getItem('studyhub-vault')) || [];
 let currentVaultFilter = 'all';
 function saveResources() {
@@ -250,15 +250,15 @@ function renderVault() {
     }
     filtered.forEach((item) => {
         const li = document.createElement('li');
-        ;isBreak.className = 'vault-item';
+        ;li.className = 'vault-item';
         const isLink = item.type === 'link';
-        const safeUrl = item.content.startWith('http') ? item.content : `https://{item.content}`;
+        const safeUrl = item.content.starstWith('http') ? item.content : `https://${item.content}`;
         li.innerHTML =`
         <div class="vault-info">
         <span class="vault-item-title">${isLink ? '📎' : '📑'} </span>
         ${
             isLink
-            ? `<a class="vault-link" href="${safeUrl}" target="_blanck"rel="noopener noreferrer"></a>`
+            ? `<a class="vault-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer"></a>`
             : `<p class="vault-note-text"></p>`
         }
         </div>
@@ -267,7 +267,7 @@ function renderVault() {
         <button type="button" class="delete-task-btn" aria-label="Delete resource">✕</button>
         </div>
         `;
-        li.querySelector('.vault-item-title').appendChild(document.createTextNode(item.title));,
+        li.querySelector('.vault-item-title').appendChild(document.createTextNode(item.title));
         const contentEl = li.querySelector(isLink ? '.vault-link' : '.vault-note-text');
         contentEl.textContent = item.content;
         const copyBtn = li.querySelector('.copy-btn');
@@ -294,7 +294,7 @@ vaultForm.addEventListener('submit', (e) => {
         title,
         type: vaultTypeSelect.value,
         content
-    }),
+    });
     vaultTitleInput.value = '';
     vaultContentInput.value = '';
     saveResources();
