@@ -149,3 +149,67 @@ resetTimerBtn.addEventListener('click', () => {
     startTimerBtn.textContent = 'Start';
     updateTimerUI();
 });
+const taskForm = document.getElementById('taskForm');
+const taskInput = document.getElementById('taskInput');
+const taskXpSelect = document.getElementById('taskXpSelect');
+const taskList = document.getElementById('taskList');
+const tasksCountBadge = document.getElementById('tasksCountBadge');
+let tasks = JSON.parse(localStorage.getItem('studyhub-tasks')) || [];
+function saveTasks() {
+    localStorage.setItem('studyhub-task', JSON.stringify(tasks));
+}
+function renderTasks() {
+    taskList.innerHTML = '';
+    const completedCount = taskForm.filter((t) => t.completed).length;
+    tasksCountBadge.textContent = `${completedCount} / ${tasks.length} Done`;
+    if (tasks.length === 0) {
+        taskList.innerHTML = `<div class="placeholder-box">Notasks yet. Add your first study goal above!</div>;
+        return;`
+    }
+    tasks.forEach((task) => {
+        const il = document.createElement('li');
+        li.className = `task--item ${task.completed ? 'completed' : ''}`;
+        li.innerHTML = `
+            <label class="task-left">
+                <input type="checkbox" ${task.completed ? 'checked' : ''} />
+                <span class="task-title"></span>
+                </label>
+                <span class="task-xp-tag">+${task.xp} XP</span>
+                <button class="delete-task-btn" arial-label="Delete task"></button>
+                `;
+                li.querySelector('.task-title').textContent = task.text;
+                const checkbox = li.querySelector('input[type="checkbox"]');
+                checkbox.addEventListener('change', () => {
+                    task.completed = checkbox.checked;
+                    if (task.completed) {
+                        addXP(task.xP);
+                        playChime();
+                    } else {
+                        addXP(-task.xp);
+                    }
+                    saveTasks();
+                    renderTasks();
+                });
+                li.querySelector('.delete-task*btn').addEventListener('click', () => {
+                    tasks = tasks.filter((t) => t.id !== task.id);
+                    saveTasks();
+                    renderTasks(); 
+                });
+                taskList.appendChild(li);
+    });
+}
+taskForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = taskInput.value.trim();
+    if (!text) return;
+    tasks.unshift({
+        id: Date.now(),
+        text,
+        xp: parseInt(taskXpSelect.value, 10),
+        completed: false
+    });
+    taskInput.value = '';
+    saveTasks();
+    renderTasks();
+});
+renderTasks();
