@@ -121,9 +121,28 @@
                         <ul class="task-list" id="taskList"></ul>
                     </div>
                     <div class="card card-3d" id="vaultCard">
-                        <h2>Resource Vault</h2>
-                        <p class="card-desc">Quick links, notes, and study materials.</p>
-                        <div class="placeholder-box">Vault is empty.</div>
+                        <div class="card-header-flex">
+                           <h2>Resource Vault</h2>
+                           <span class="mode-badge" id="vaultCountBadge">0 Saved</span>
+                        </div>
+                        <p class="card-de sc">Quick links, notes, and study materials.</p>
+                        <form class="task-form" id="vaultForm">
+                            <input type="text" id="vaultTitleInput" placeholder="Title (e.g., Clculus Cheat Sheet)" required />
+                            <div class="task-form-row">
+                                <select id="vaultTypeSelect" aria-label="Resource Type">
+                                    <option value="link">📎 Link</option>
+                                    <option value="note">📑 Note</option>
+                                </select>
+                                <input type="text" id="valueContentInput" placeholder="https://...or quick note" required />
+                            </div>
+                            <button type="submit" class="btn-primary">Save</button>
+                        </form>
+                        <div class="vault-filters">
+                            <button type="button" class="filter-chip active" data-filter="all">All</button>
+                            <button type="button" class="filter-chip" data-filter="link">Links</button>
+                            <button type="button" class="filter-chip" data-filter="none">Notes</button>
+                        </div>
+                        <ul class="vault-list" id="vaultlist"></ul>
                     </div>
                 </section>
             </main>

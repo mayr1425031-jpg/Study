@@ -213,3 +213,91 @@ taskForm.addEventListener('submit', (e) => {
     renderTasks();
 });
 renderTasks();
+const vaultForm = document.getElementById('vaultForm');
+const vaultTitleInput = document.getElementById('vaultTitleInput');
+const vaultTypeSelect = document.getElementById('vaultTypeSelect');
+const vaultContentInput = document.getElementById('vaultContentInput');
+const vaultList = document.getElementById('vaultList');
+const vaultCountBadge = document.getElementById('vaultCountBadge');
+const filterChips = document.querySelectorAll('filter-chip');
+let resources = JSON.parse(localStorage.getItem('studyhub-vault')) || [];
+let currentVaultFilter = 'all';
+function saveResources() {
+    localStorage.setItem('studyhub-vault', JSON.stringify(resources));
+}
+vaultTypeSelect.addEventListener('change', () => {
+    vaultContentInput.placeholder = 
+    vaultTypeSelect.value === 'link' ? 'https://...' : 'Write your quick note';
+});
+filterChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+        filterChips.forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentVaultFilter = chip.dataset.filter;
+        renderVault();
+    });
+});
+function renderVault() {
+    vaultList.innerHTML = '';
+    vaultCountBadge.textContent = `${resources.length} Saved`;
+    const filtered = 
+    currentVaultFilter === 'all'
+    ? resources
+    : resources.filter((item) => item.type === currentVaultFilter);
+    if (filtered.length === 0) {
+        vaultList.innerHTML = '<div class="placeholder-box">NO resources saved yet.</div>';
+        return;
+    }
+    filtered.forEach((item) => {
+        const li = document.createElement('li');
+        ;isBreak.className = 'vault-item';
+        const isLink = item.type === 'link';
+        const safeUrl = item.content.startWith('http') ? item.content : `https://{item.content}`;
+        li.innerHTML =`
+        <div class="vault-info">
+        <span class="vault-item-title">${isLink ? '📎' : '📑'} </span>
+        ${
+            isLink
+            ? `<a class="vault-link" href="${safeUrl}" target="_blanck"rel="noopener noreferrer"></a>`
+            : `<p class="vault-note-text"></p>`
+        }
+        </div>
+        <div class="vault-actions">
+        <button type="button" class="copy-btn">Copy</button>
+        <button type="button" class="delete-task-btn" aria-label="Delete resource">✕</button>
+        </div>
+        `;
+        li.querySelector('.vault-item-title').appendChild(document.createTextNode(item.title));,
+        const contentEl = li.querySelector(isLink ? '.vault-link' : '.vault-note-text');
+        contentEl.textContent = item.content;
+        const copyBtn = li.querySelector('.copy-btn');
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(item.content);
+            copyBtn.textContent = 'copied!';
+            setTimeout(() => (copyBtn.textContent = 'Copy'), 1200);
+        });
+        li.querySelector('.delete-task-btn').addEventListener('click', () => {
+            resources = resources.filter((r) => r.id !== item.id);
+            saveResources();
+            renderVault();
+        });
+        vaultList.appendChild(li);
+    });
+}
+vaultForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const title = vaultTitleInput.value.trim();
+    const content = vaultContentInput.value.trim();
+    if (!title || !content) return;
+    resources.unshift({
+        id: Date.now(),
+        title,
+        type: vaultTypeSelect.value,
+        content
+    }),
+    vaultTitleInput.value = '';
+    vaultContentInput.value = '';
+    saveResources();
+    renderVault();
+});
+renderVault();
