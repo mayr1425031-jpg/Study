@@ -435,3 +435,91 @@ body {
     color: var(--text);
     border-color: var(--accent);
 }
+.task-form textarea {
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-elevated);
+    color: var(--text);
+    font-size: 0.9rem;
+    outline: none;
+    resize: vertical;
+    min-height: 72px; 
+}
+.task-form textarea:focus,
+.api-key-row input:focus {
+    border-color: var(--accent);
+}
+.subject-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(139, 92, 246, 0.16);
+    color: #a78bfa;
+    margin-bottom: 0.25rem;
+}
+.study-ai-btn {
+    background: var(--accent);
+    border: none;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.28rem 0.6rem;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.study-ai-btn:hover {
+    opacity: 0.9;
+}
+.api-key-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.api-key-row input {
+    flex: 2;
+    padding: 0.55rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-elevated);
+    color: var(--text);
+    font-size: 0.82rem;
+    outline: none;
+}
+.api-key-row button {
+    flex: 0.7;
+    padding: 0.55rem;
+    font-size: 0.82rem;
+}
+.mentor-output {
+    margin-top: 0.5rem;
+}
+.plan-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0.85rem 0;
+}
+.plan-step {
+    padding: 0.75rem 0.9rem;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+}
+.plan-step-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.3rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+.plan-step p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
