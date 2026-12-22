@@ -624,3 +624,64 @@ body {
     border-top: 1px solid var(--border);
     color: var(--text-muted);
 }
+.quest-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.1rem 1.4rem;
+    border-left: 4px solid var(--accent);
+}
+.quest-banner.completed {
+    border-left-color: #10b981;
+}
+.quest-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.quest-tag {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+}
+.quest-banner.completed .quest-tag {
+    color: #10b981;
+}
+.quest-progress-wrap {
+    min-width: 190px;
+    text-align: right;
+}
+.quest-bar {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 0.35rem;
+}
+.quest-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.3s ease;
+}
+.quest-banner.completed .quest-fill {
+    background: #10b981;
+}
+#questStatusText {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+@media (max-width: 768px) {
+    .quest-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .quest-progress-wrap {
+        width: 100%;
+        text-align: left;
+    }
+}

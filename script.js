@@ -37,15 +37,22 @@ let userStats = JSON.parse(localStorage.getItem('studyhub-stats')) || {
     level: 1,
     xp: 25
 };
+function getRankTitle(level) {
+    if (level >= 10) return 'Study Master';
+    if (level >= 6) return 'Deep Learner';
+    if (level>= 3) return 'Focused Student';
+    return 'Beginner';
+}
 function getXpNeeded(level) {
-    return 100 + (level - 1) * 50;
+    return level * 100;
 }
 function updateXpUI () {
     const needed = getXpNeeded(userStats.level);
     const percent = Math.min((userStats.xp / needed) * 100, 100);
-    xpLevelEl.textContent = `LVL ${userStats.level}`;
+    const rank = getRankTitle(userStats.level);
+    xpLevelEl.textContent = `LVL ${userStats.level} • ${rank}`;
     xpFillEl.style.width = `${percent}%`;
-    xpTextEl.textContent = `${userStats.xp} / ${needed}`;
+    xpTextEl.textContent = `${userStats.xp} / ${needed} XP`;
     localStorage.setItem(`studyhub-stats`, JSON.stringify(userStats));
 }
 function addXP(amount) {
@@ -59,16 +66,83 @@ function addXP(amount) {
     updateXpUI();
 }
 updateXpUI();
+const streakPillEl = document.querySelector('.streak-pill');
+const questCardEl = document.getElementById('dailyQuestCard');
+const questFillEl = document.getElementById('questFill');
+const questStatusTextEl = document.getElementById('questStatusText');
+const questTextEl = document.getElementById('questText');
+function getTodayKey() {
+    return new Date().toISOString().slice(0, 10);
+}
+let streakData = JSON.parse(localStorage.getItem('studyhub-streak')) || {
+    count: 1,
+    lastDate: getTodayKey()
+};
+function checkStreak(didStudyToday = false) {
+    const today = getTodayKey();
+    if (streakData.lastDate !== today) {
+        const last = new Date(streakData.lastDate);
+        const now = new Date(today);
+        const diffDays = Math.round((now - last) / (1000 * 60 * 60 * 24));
+        if (didStudyToday) {
+            streakData.count = diffDays === 1 ? streakData.count + 1 : 1;
+            streakData.lastDate = today;
+        } else if (diffDays > 1) {
+            streakData.count = 0;
+        }
+    }
+    streakPillEl.textContent = `😎 ${streakData.count} Day Streak`;
+    localStorage.setItem('studyhub-streak', JSON.stringify(streakData));
+}
+let dailyQuest = JSON.parse(localStorage.getItem('studyhub-quest')) || {
+    date: getTodayKey(),
+    minutes: 0,
+    quizzes: 0,
+    rewarded: false
+};
+if (dailyQuest.date !== getTodayKey()) {
+    dailyQuest = { date: getTodayKey(), minutes: 0, quizzes: 0, rewarded: false };
+}
+function updateQuestUI() {
+    const minDone = Math.min(dailyQuest.minutes, 30);
+    const quizDone = Math.min(dailyQuest.quizzes, 1);
+    const totalPercent = ((minDone / 30) * 50) + (quizDone * 50);
+    questFillEl.style.width = `${totalPercent}%`;
+    questStatusTextEl.textContent = `${minDone}/30 • ${quizDone}/1 Quiz`;
+    if (minDone >= 30 && quizDone >= 1) {
+        questCardEl.classList.add('completed');
+        questTextEl.textContent = 'Quest Complete! +100 XP Claimed 🎉';
+        if (!dailyQuest.rewarded) {
+            dailyQuest.rewarded = true;
+            addXP(100);
+            playChime();
+        }
+    } else {
+        questCardEl.classList.remove('completed');
+        questTextEl.textContent = 'Study 30m & pass 1 quiz today (+100 XP)';
+    }
+    localStorage.setItem('studyhub-quest', JSON.stringify(dailyQuest));
+}
+function recordStudyMinute() {
+    dailyQuest.minutes += 1;
+    checkStreak(true);
+    updateQuestUI();
+}
+function recordQuizPass() {
+    dailyQuest.quizzes += 1;
+    checkStreak(true);
+    updateQuestUI()
+}
+checkStreak(false);
+updateQuestUI();
 const timerDisplay = document.getElementById('timerDisplay');
 const timerModeBadge = document.getElementById('timerModeBadge');
 const startTimerBtn = document.getElementById('startTimerBtn');
 const resetTimerBtn = document.getElementById('resetTimerBtn');
-const presetBtns = document.querySelectorAll('.preset-btn');
-let studyMinutes = 25;
-let breakMinutes = 5;
-let timeLeft = studyMinutes * 60;
-let isBreak = false;
+
+let elapsedSeconds = 0;
 let timerInterval = null;
+
 function playChime() {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = ctx.createOscillator();
@@ -81,57 +155,29 @@ function playChime() {
     osc.start();
     osc.stop(ctx.currentTime + 0.8);
 }
+
 function formatTime(seconds) {
     const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
     const secs = (seconds % 60).toString().padStart(2, '0');
-    return `${mins}:${secs}`
+    return `${mins}:${secs}`;
 }
-function updateTimerUI() {
-    timerDisplay.textContent = formatTime(timeLeft);
-    if (isBreak) {
-        timerModeBadge.textContent = '🎁 Break Mode';
-        timerModeBadge.classList.add('break-mode');
-    } else {
-        timerModeBadge.textContent = '📚 Study Mode';
-        timerModeBadge.classList.remove('break-mode');
-    }
-}
-presetBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        startTimerBtn.textContent = 'Start';
-        presetBtns.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        studyMinutes = parseInt(btn.dataset.study, 10);
-        breakMinutes = parseInt(btn.dataset.break, 10);
-        isBreak = false;
-        timeLeft = studyMinutes * 60;
-        updateTimerUI();
-    });
-});
+
 function startCountdown() {
     timerInterval = setInterval(() => {
-        timeLeft--;
-        updateTimerUI();
-        if (timeLeft <= 0) {
+        elapsedSeconds++;
+        timerDisplay.textContent = formatTime(elapsedSeconds);
+        if (elapsedSeconds % 60 === 0) recordStudyMinute();
+        if (elapsedSeconds % 900 === 0) {
+            addXP(10);
             playChime();
-            if (! isBreak) {
-                addXP(25);
-                isBreak = true;
-                timeLeft = breakMinutes * 60;
-                updateTimerUI();
-            } else {
-                clearInterval(timerInterval);
-                timerInterval = null;
-                isBreak = false;
-                timeLeft = studyMinutes * 60;
-                startTimerBtn.textContent = 'Start';
-                updateTimerUI();
-            }
+        }
+        if (elapsedSeconds % 2700 === 0) {
+            addXP(50);
+            timerModeBadge.textContent = '🔥 +50 XP Combo!';
         }
     }, 1000);
 }
+
 startTimerBtn.addEventListener('click', () => {
     if (timerInterval) {
         clearInterval(timerInterval);
@@ -142,13 +188,14 @@ startTimerBtn.addEventListener('click', () => {
         startCountdown();
     }
 });
+
 resetTimerBtn.addEventListener('click', () => {
     clearInterval(timerInterval);
     timerInterval = null;
-    isBreak = false;
-    timeLeft = studyMinutes * 60;
+    elapsedSeconds = 0;
+    timerDisplay.textContent = '00:00';
+    timerModeBadge.textContent = '⚡ Open Focus';
     startTimerBtn.textContent = 'Start';
-    updateTimerUI();
 });
 const taskForm = document.getElementById('taskForm');
 const taskInput = document.getElementById('taskInput');
@@ -176,7 +223,7 @@ function renderTasks() {
                 <span class="task-title"></span>
                 </label>
                 <span class="task-xp-tag">+${task.xp} XP</span>
-                <button class="delete-task-btn" arial-label="Delete task">✕</button>
+                <button class="delete-task-btn" aria-label="Delete task">✕</button>
                 `;
                 li.querySelector('.task-title').textContent = task.text;
                 const checkbox = li.querySelector('input[type="checkbox"]');
@@ -645,6 +692,7 @@ function gradeQuiz(note, level, questions) {
     const passed = ratio >= 0.7;
     const reward = quizRewards[level] || 50;
     if (passed) {
+        recordQuizPass();
         addXP(reward);
         playChime();
         note.mastered = true;

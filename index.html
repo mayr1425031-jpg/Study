@@ -91,18 +91,24 @@
                     </div>
                     <div class="streak-pill">🎉 1 Day Streak</div>
                 </header>
+                <div class="quest-banner card-3d" id="dailyQuestCard">
+                    <div class="quest-info">
+                        <span class="quest-tag">Daily Quest</span>
+                        <strong id="questText">Study 30m & pass 1 quiz today (+100 XP)</strong>
+                    </div>
+                    <div class="quest-progress-wrap">
+                        <div class="quest-bar"><div class="quest-fill" id="questFill" style="width: 0%"></div></div>
+                        <span id="questStatusText">0/30m • 0/1 Quiz</span>
+                    </div>
+                </div>
                 <section class="grid-layout">
                     <div class="card card-3d" id="pomodoroCard">
                         <div class="card-header-flex">
                         <h2>Focus Timer</h2>
-                        <span class="mode-badge" id="timerModeBadge">🐱‍🏍 Study Mode</span>
+                        <span class="mode-badge" id="timerModeBadge">⚡ Open Focus</span>
                     </div>
-                        <p class="card-desc">Auto-switches to break when the study ends (+25 XP).</p>
-                        <div class="preset-group">
-                            <button class="preset-btn active" data-study="25" data-break="5">25m / 5m</button>
-                            <button class="preset-btn" data-study="45" data-break="15">45m / 15m</button>
-                        </div>
-                        <div class="timer-display" id="timerDisplay">25:00</div>
+                        <p class="card-desc">Earn +10 XP every 15 minutes and a +50 XP Combo Bonus every 45 minutes.</p>
+                        <div class="timer-display" id="timerDisplay">00:00</div>
                         <div class="timer-controls">
                             <button class="btn-primary" id="startTimerBtn">Start</button>
                             <button class="btn-secondary" id="resetTimerBtn">Reset</button>
