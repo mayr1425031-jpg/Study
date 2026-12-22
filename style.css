@@ -523,3 +523,104 @@ body {
     color: var(--text-muted);
     line-height: 1.45;
 }
+.mastered-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #10b981;
+    margin-left: 0.35rem;
+}
+.difficulty-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+    margin: 0.85rem 0;
+}
+.diff-btn {
+    padding: 0.7rem 0.4rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-elevated);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.diff-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+.diff-btn span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--accent);
+    margin-top: 0.25rem;
+}
+.quiz-question-card {
+    padding: 0.85rem;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+}
+.quiz-question-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.55rem;
+    line-height: 1.4;
+}
+.quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.quiz-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.83rem;
+    cursor: pointer;
+}
+.quiz-option:hover {
+    border-color: var(--accent);
+}
+.quiz-result-banner {
+    padding: 0.85rem;
+    border-radius: 12px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    margin-bottom: 0.85rem;
+    text-align: center;
+}
+.quiz-result-banner.passed {
+    border-color: #10b981;
+}
+.tutor-card {
+    padding: 0.85rem;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border-left: 3px solid #f43f5e;
+    margin-bottom: 0.65rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+.tutor-card strong {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--text);
+}
+.tutor-explain {
+    margin-top: 0.45rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+}

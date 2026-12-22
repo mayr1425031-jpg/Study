@@ -306,7 +306,14 @@ function renderVault() {
         <button type="button" class="delete-task-btn" aria-label="Delete resource">✕</button>
         </div>
         `;
-        li.querySelector('.subject-tag').textContent = item.subject || 'General';
+        const subjectTag = li.querySelector('.subject-tag');
+        subjectTag.textContent = item.subject || 'General';
+        if (item.mastered) {
+            const badge = document.createElement('span');
+            badge.className = 'mastered-badge';
+            badge.textContent = 'Mastered';
+            subjectTag.after(badge);
+        }
         li.querySelector('.vault-item-title').appendChild(document.createTextNode(item.title));
         const contentEl = li.querySelector(isLink ? '.vault-link' : '.vault-note-text');
         contentEl.textContent = item.content;
@@ -469,5 +476,219 @@ function renderStudyPlan(note, planData) {
         syncBtn.disabled = true;
     });
 }
+const quizRewards = {
+    Beginner: 50,
+    Intermediate: 100,
+    Boss: 150
+};
+function openQuizSetup() {
+    const selectedId = Number(mentorNoteSelect.value);
+    const note = resources.find((r) => r.id === selectedId);
+    if (!note) {
+        mentorOutput.innerHTML = '<div class="placeholder-box">Select a note or link first to start a quiz.</div>';
+        return;
+    }
+    activeStudyNote = note;
+    mentorStatusBadge.textContent = 'Choose Level';
+    mentorOutput.innerHTML = `
+    <div class="plan-header">
+    <strong>Quiz: ${note.subject} - ${note.title}</strong>
+    </div>
+    <div class="difficulty-grid">
+    <button type="button" class="diff-btn" data-level="Beginner">
+    Beginner
+    <span>+50 XP</span>
+    </button>
+    <button type="button" class="diff-btn" data-level="Intermediate">
+    Intermediate
+    <span>+100 XP</span>
+    </button>
+    <button type="button" class="diff-btn" data-level="Boss">
+    Boss Level
+    <span>+150 XP</span>
+    </button>
+    </div>
+    `;
+    mentorOutput.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            startAdaptiveQuiz(note, btn.dataset.level);
+        });
+    });
+}
+function buildLocalQuiz(note, level) {
+    const lines = note.content
+    .split(/[.!\n]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 10);
+    const fact1 = lines[0] || `${note.title} is a core concept in ${note.subject}`;
+    const fact2 = lines[1] || `Understanding ${note.title} requires breaking down its main components`;
+    return [
+        {
+            question: `[${level}] Based on your notes, what is the main focus of "${note.title}"?`,
+            options: [
+                fact1.slice(0, 75),
+                'Unrelated formatting rules' ,
+                'Skipping foundational definitions',
+                'None of the above'
+            ],
+            correctIndex: 0,
+            explanation: `Your notes directly highlight that: "${fact1}". Reviewing this core point first prevents confusion.`
+        },
+        {
+            question: `[${level}] Which statement best aligns with your ${note.subject} material?`,
+            options: [
+                'Memorizing without checking examples',
+                fact2.slice(0, 75),
+                'Ignoring how concepts connect together',
+                'Avoiding active recall practice'
+            ],
+            correctIndex: 1,
+            explanation: `In your material, the key takeaway is: "${fact2}". Try summarizing this rule in your own words.`
+        },
+        {
+            question: `[${level}] What is the best way to verify you mastered "${note.title}"?`,
+            options: [
+                'Rereading the title once',
+                'Copying the link without notes',
+                'Solving problems and explaining the concept without looking',
+                'Skipping practice sessions'
+            ],
+            correctIndex: 2,
+            explanation: 'Active recall-explaining the concept and solving questions without looking at notes-confirms real understanding.'
+        }     
+    ];
+}
+async function startAdaptiveQuiz(note, level) {
+    mentorStatusBadge.textContent = `${level} Quiz`;
+    mentorOutput.innerHTML = '<div class="placeholder-box">Preparing your questions..</div>';
+    let questions = null;
+    try {
+        if (geminiApiKey) {
+            const sourceText = note.type === 'link'
+            ? `Resource URL: ${note.content}. Topic: ${note.title}`
+            : note.content;
+            const prompt = `You are a supportive tutor creating a ${level} level multiple-choice quiz (4 questions) based on the student's study material.
+            Subject: ${note.subject}
+            Topic: ${note.title}
+            Material: ${sourceText}
+            Return ONLY valid JSON as an array of 4 objects with this exact schema:
+            [
+              {
+                "question": "clear question text",
+                "options": ["option A", "option B", "option C", "option D"],
+                "correctIndex": 0,
+                "explanation": "clear, friendly explanation of why the right answer is correct"
+              }
+            ]`;
+            questions = await askGemini(prompt);
+    }
+} catch (err) {
+    questions = null;
+}
+if (!Array.isArray(questions) || questions.length === 0) {
+    questions = buildLocalQuiz(note, level);
+}
+renderQuizForm(note, level, questions);
+}
+function renderQuizForm(note, level, questions) {
+    mentorOutput.innerHTML = `
+    <form id="activeQuizForm">
+    <div id="quizQuestionsContainer"></div>
+    <button type="submit" class="btn-primary"> Submit Answers</button>
+    </form>
+    `;
+    const container = 
+    mentorOutput.querySelector('#quizQuestionsContainer');
+    questions.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'quiz-question-card';
+        card.innerHTML = `
+        <p class="quiz-question-title">${qIndex + 1}. ${q.question}</p>
+        <div class="quiz-options"></div>
+        `;
+        const optionDiv = card.querySelector('.quiz-options');
+        q.options.forEach((optText, optIndex) => {
+            const label = document.createElement('label');
+            label.className = 'quiz-option';
+        label.innerHTML = `
+        <input type="radio" name="q_${qIndex}" value="${optIndex}" required />
+        <span></span>
+        `;
+    label.querySelector('span').textContent = optText;
+optionDiv.appendChild(label);
+});
+container.appendChild(card);
+    });
+    mentorOutput.querySelector('#activeQuizForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        gradeQuiz(note, level, questions);
+    });
+}
+function gradeQuiz(note, level, questions) {
+    let score = 0;
+    const mistakes = [];
+    questions.forEach((q, idx) => {
+        const checked = mentorOutput.querySelector(`input[name="q_${idx}"]:checked`);
+        const userChoice = checked ? Number(checked.value) : -1;
+        if (userChoice === q.correctIndex) {
+            score++;
+        } else {
+            mistakes.push({
+                question: q.question,
+                userAnswer: q.options[userChoice] || 'No answer',
+                correctAnswer: q.options[q.correctIndex],
+                explanation: q.explanation
+            });
+        }
+    });
+    const ratio = score / questions.length;
+    const passed = ratio >= 0.7;
+    const reward = quizRewards[level] || 50;
+    if (passed) {
+        addXP(reward);
+        playChime();
+        note.mastered = true;
+        saveResources();
+        renderVault();
+    }
+    mentorStatusBadge.textContent = `${score}/${questions.length} Score`;
+    let html = `
+    <div class="quiz-result-banner ${passed ? 'passed' : ''}">
+    <strong>${passed ? `Passed! +${reward} XP Earned` : 'keep Practicing - Review Your Mistakes Below'}</strong>
+    <p class="card-desc" style="margin: 0.35rem 0 0;">You scored ${score} out of ${questions.length} on ${level} level.</p>
+    </div>
+    `;
+    if (mistakes.length > 0) {
+        html += '<div id="tutorFeedbackList"></div>';
+    }
+    html += `
+    <div class="task-form-row">
+    <button type="button" class="btn-primary" id="retryQuizBtn">Try Another Quiz</button>
+    <button type="button" class="btn-secondary" id="backToPlanBtn">Back to Plan</button>
+    </div>
+    `;
+    mentorOutput.innerHTML = html;
+    if (mistakes.length > 0) {
+        const FeedbackList = mentorOutput.querySelector('#tutorFeedbackList');
+        mistakes.forEach((m) => {
+            const div = document.createElement('div');
+            div.className = 'tutor-card';
+            div.innerHTML = `
+            <strong>${m.question}</strong>
+            <div>Your Answer: <span style="color:#f43f5e">${m.userAnswer}</span></div>
+            <div>Correct answer: <span style='color:#10b981">${m.correctAnswer}</span></div>
+            <p class="tutor-explain">${m.explanation}</p>
+            `;
+            FeedbackList.appendChild(div);
+        });
+    }
+    mentorOutput.querySelector('#retryQuizBtn').addEventListener('click', () => {
+        startAdaptiveQuiz(note, level);
+    });
+    mentorOutput.querySelector('#backToPlanBtn').addEventListener('click', () => {
+        generateStudyPlan();
+    });
+}
+openQuizSetupBtn.addEventListener('click', openQuizSetup);
 generatePlanBtn.addEventListener('click', generateStudyPlan);
 renderVault();
