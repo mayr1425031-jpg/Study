@@ -1,23 +1,17 @@
-# Study Cockpit 🚀
+# Study Cockpit
+studying web to help students organize their study and be sure about the concept they want to finish
+Link: https://mayr1425031-jpg.github.io/Study
+- Study timer that gives XP as you go
+- Streak tracker and ranks saved in the browser
+- Daily quest for extra XP
+- Task list with easy, medium, and hard levels
+- Resource vault to save links and notes by subject
+- Study mentor that makes quick study plans and quizzes
+- Dark and light mode
+## How to run it
+Just open the link above in your browser. If you want to run it locally, download the files and open `index.html`.
 
-A gamified productivity web application designed to help students stay focused, organize their study materials, and track their progress consistently.
-
-🔗 **Live Demo:** [https://mayr1425031-jpg.github.io/Study/](https://mayr1425031-jpg.github.io/Study/)
-
-## ✨ Features
-
-* **⚡ Open Focus Timer:** Count-up focus timer that rewards `+10 XP` every 15 minutes and a `+50 XP` Combo Bonus every 45 minutes.
-* **🏆 Ranks & XP System:** Level up and unlock ranks from **Beginner** → **Focused Student** → **Deep Learner** → **Study Master**.
-* **😎 Real Streak Tracking:** Date-based daily streak tracker saved automatically in `localStorage`.
-* **🎯 Daily Quest:** Complete 30 minutes of study and pass 1 quiz daily to earn a `+100 XP` bonus.
-* **✅ Study Tasks:** Add tasks with difficulty levels (`Easy +10 XP`, `Medium +20 XP`, `Hard +35 XP`).
-* **📁 Resource Vault:** Save and filter study links and notes by subject.
-* **🤖 AI Study Mentor:** Generates structured 3-step study plans and adaptive quizzes (works offline with built-in smart logic, or live with an optional Gemini API key).
-* **🌗 Dark / Light Theme:** Smooth theme toggle persisted locally.
-
-## 🛠️ Built With
-
-* HTML5
-* CSS3
-* Vanilla JavaScript
-* `localStorage` for client-side data persistence
+## Tech
+- HTML
+- CSS
+- JavaScript
